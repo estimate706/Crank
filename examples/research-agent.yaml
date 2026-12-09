@@ -5,3 +5,21 @@ tools:
   - web_search
   - write_file
 max_steps: 10
+
+# No `model:` set, so Crank uses Claude (anthropic / claude-opus-5-5).
+# To use another model, uncomment ONE of these blocks:
+
+# model:                       # OpenAI (reads OPENAI_API_KEY)
+#   provider: openai
+#   name: your-openai-model    # any OpenAI model that supports tool calling
+
+# model:                       # Ollama running locally (no API key needed)
+#   provider: openai-compatible
+#   name: llama3.1
+#   base_url: http://localhost:11434/v1
+
+# model:                       # OpenRouter (reads the key from OPENROUTER_API_KEY)
+#   provider: openai-compatible
+#   name: provider/model-name  # a tool-calling model ID from openrouter.ai/models
+#   base_url: https://openrouter.ai/api/v1
+#   api_key_env: OPENROUTER_API_KEY

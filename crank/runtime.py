@@ -21,58 +21,64 @@ def load_agent(path):
     agent.setdefault("system_prompt", "You are a helpful assistant. Complete the goal step by step.")
     agent.setdefault("tools", [])
     agent.setdefault("max_steps", 10)
-    agent.setdefault("model", model.DEFAULT_MODEL)
+    # Provider + model, from the environment, the YAML, or the Claude default.
+    try:
+        agent["model"] = model.resolve_config(agent.get("model"))
+    except ValueError as e:
+        raise ValueError(f"{path}: {e}")
     return agent
 
 
-def run_agent(agent, call_model=model.call_model):
+def run_agent(agent, chat=None):
     """Run the loop: ask the model, execute any tools it requests, repeat.
 
     Stops when the model replies without requesting a tool (goal complete)
-    or after `max_steps` model calls. Returns the model's final text.
+    or after `max_steps` model calls. Returns the model's final text, or
+    None if it didn't finish. `chat` can be passed in for testing.
     """
-    tools = [TOOLS[name][1] for name in agent["tools"]]
-    messages = [{"role": "user", "content": f"Your goal: {agent['goal']}\n\n"
-                 "Use the tools available to you. When the goal is complete, "
-                 "reply with a short summary of what you did."}]
+    cfg = agent["model"]
+    if chat is None:
+        chat = model.create_chat(cfg, agent["system_prompt"],
+                                 [TOOLS[name][1] for name in agent["tools"]])
 
-    print(f"▶ Agent '{agent['name']}' (model: {agent['model']}, max_steps: {agent['max_steps']})")
+    print(f"▶ Agent '{agent['name']}' (model: {cfg['provider']}/{cfg['name']}, "
+          f"max_steps: {agent['max_steps']})")
     print(f"  Goal: {agent['goal']}\n")
+
+    message = (f"Your goal: {agent['goal']}\n\n"
+               "Use the tools available to you. When the goal is complete, "
+               "reply with a short summary of what you did.")
 
     for step in range(1, agent["max_steps"] + 1):
         print(f"── Step {step} ──")
-        response = call_model(agent["model"], agent["system_prompt"], messages, tools)
-        # Keep the full assistant turn (text + tool calls) in the history.
-        messages.append({"role": "assistant", "content": response.content})
+        reply = chat.send(message)
+        if reply.text:
+            print(f"  💬 {reply.text}")
 
-        text = "".join(b.text for b in response.content if b.type == "text").strip()
-        if text:
-            print(f"  💬 {text}")
-
-        if response.stop_reason == "refusal":
+        if reply.status == "refused":
             print("✖ The model declined this request.")
-            return text
-        if response.stop_reason != "tool_use":
+            return None
+        if not reply.tool_calls:
+            if reply.status == "truncated":
+                print("⚠ The reply was cut off at the model's output limit.")
             print(f"\n✔ Done after {step} step(s).")
-            return text
+            return reply.text
 
-        # Run every tool the model asked for, then send all results back in one message.
+        # Run every tool the model asked for, then send all results back together.
         results = []
-        for block in response.content:
-            if block.type != "tool_use":
-                continue
-            print(f"  🔧 {block.name}({_preview(block.input)})")
-            func = TOOLS[block.name][0] if block.name in agent["tools"] else None
+        for call in reply.tool_calls:
+            print(f"  🔧 {call.name}({_preview(call.input)})")
             try:
-                if func is None:
-                    raise ValueError(f"tool '{block.name}' is not enabled for this agent")
-                output, is_error = str(func(**block.input)), False
+                if call.name not in agent["tools"]:
+                    raise ValueError(f"tool '{call.name}' is not enabled for this agent")
+                if call.input is None:
+                    raise ValueError("the tool arguments were not valid JSON")
+                output, is_error = str(TOOLS[call.name][0](**call.input)), False
             except Exception as e:
                 output, is_error = f"Error: {e}", True
             print(f"     → {_preview(output)}")
-            results.append({"type": "tool_result", "tool_use_id": block.id,
-                            "content": output, "is_error": is_error})
-        messages.append({"role": "user", "content": results})
+            results.append(model.ToolResult(call, output, is_error))
+        message = results
 
     print(f"\n⚠ Stopped: reached max_steps ({agent['max_steps']}) before the goal was complete.")
     return None

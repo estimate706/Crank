@@ -9,7 +9,7 @@ description = "Simple open-source local AI agent runner. Define an agent in a YA
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
-dependencies = ["anthropic>=2.0", "pyyaml>=6.0"]
+dependencies = ["anthropic>=2.0", "openai>=1.40", "pyyaml>=6.0"]
 
 [project.scripts]
 crank = "crank.cli:main"
