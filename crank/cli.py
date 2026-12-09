@@ -3,8 +3,7 @@
 import argparse
 import sys
 
-import anthropic
-
+from .model import ModelError
 from .runtime import load_agent, run_agent
 
 
@@ -21,10 +20,8 @@ def main(argv=None):
         sys.exit(f"crank: {e}")
     try:
         result = run_agent(agent)
-    except anthropic.AuthenticationError:
-        sys.exit("crank: not authenticated. Run `ant auth login` or set ANTHROPIC_API_KEY.")
-    except anthropic.APIError as e:
-        sys.exit(f"crank: model API error: {e}")
+    except ModelError as e:
+        sys.exit(f"crank: {e}")
     sys.exit(0 if result is not None else 1)
 
 

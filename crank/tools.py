@@ -66,12 +66,13 @@ def _mock_search(query):
     ], indent=2)
 
 
-# name -> (function, schema shown to the model)
+# name -> (function, provider-neutral spec shown to the model:
+#          name, description, and a JSON Schema for its arguments)
 TOOLS = {
     "write_file": (write_file, {
         "name": "write_file",
         "description": "Write text content to a local file, creating or overwriting it.",
-        "input_schema": {
+        "parameters": {
             "type": "object",
             "properties": {
                 "filename": {"type": "string", "description": "Relative path of the file to write."},
@@ -83,7 +84,7 @@ TOOLS = {
     "web_search": (web_search, {
         "name": "web_search",
         "description": "Search the web and return a few results (title, url, snippet).",
-        "input_schema": {
+        "parameters": {
             "type": "object",
             "properties": {"query": {"type": "string", "description": "The search query."}},
             "required": ["query"],

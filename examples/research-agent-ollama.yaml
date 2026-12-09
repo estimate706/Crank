@@ -1,0 +1,13 @@
+# Same agent as research-agent.yaml, running on a local model through Ollama.
+# Setup: install Ollama, then `ollama pull llama3.1` (any model with tool support works).
+name: research-agent-ollama
+goal: "Research the history of the Python programming language and write a short summary (under 300 words) to output/python-summary.md"
+system_prompt: "You are a helpful research assistant. Complete the goal step by step: search first, then write the file."
+tools:
+  - web_search
+  - write_file
+max_steps: 10
+model:
+  provider: openai-compatible
+  name: llama3.1
+  base_url: http://localhost:11434/v1   # LM Studio: http://localhost:1234/v1
