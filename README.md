@@ -1,18 +1,18 @@
-# Relay
+# Crank
 
-Relay is the smallest possible local agent runtime: describe an agent in a YAML file and run it on your own machine with `relay run agent.yaml`.
+Simple open-source local AI agent runner. Define an agent in a YAML file and run it with one command: `crank run agent.yaml`. Runs the agent step by step on your machine using your tools and files. You own the process.
 
 ## Installation
 
 Requires Python 3.9+.
 
 ```bash
-git clone https://github.com/estimate706/Relay.git
-cd Relay
+git clone https://github.com/estimate706/Crank.git
+cd Crank
 pip install -e .
 ```
 
-Relay uses Claude via the Anthropic API. Sign in with `ant auth login` (the Anthropic CLI), or set an API key:
+Crank uses Claude via the Anthropic API. Sign in with `ant auth login` (the Anthropic CLI), or set an API key:
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
@@ -21,7 +21,7 @@ export ANTHROPIC_API_KEY=sk-ant-...
 ## Run the example
 
 ```bash
-relay run examples/research-agent.yaml
+crank run examples/research-agent.yaml
 ```
 
 The agent searches the web, then writes a summary to `output/python-summary.md`. You'll see a log like:
@@ -55,14 +55,14 @@ max_steps: 10                       # optional (default 10): max model calls bef
 model: claude-opus-5-5              # optional: override the default model
 ```
 
-**How it runs:** Relay sends the goal to the model. If the model asks for a tool, Relay runs it and sends the result back. This repeats until the model replies without a tool call (goal complete) or `max_steps` is reached.
+**How it runs:** Crank sends the goal to the model. If the model asks for a tool, Crank runs it and sends the result back. This repeats until the model replies without a tool call (goal complete) or `max_steps` is reached.
 
 **Tools:**
 
-- `write_file(filename, content)`: writes a file, relative to the directory you run Relay from (writes outside it are refused).
-- `web_search(query)`: uses DuckDuckGo's free Instant Answer API. It often returns little; when it finds nothing, it returns results marked `[MOCK]` so the demo still runs. Replace `web_search` in `relay/tools.py` to use a real search provider.
+- `write_file(filename, content)`: writes a file, relative to the directory you run Crank from (writes outside it are refused).
+- `web_search(query)`: uses DuckDuckGo's free Instant Answer API. It often returns little; when it finds nothing, it returns results marked `[MOCK]` so the demo still runs. Replace `web_search` in `crank/tools.py` to use a real search provider.
 
-**Swapping models:** all model calls go through `call_model` in `relay/model.py`. Change `DEFAULT_MODEL`, set `model:` in the YAML, or replace that function to use another provider.
+**Swapping models:** all model calls go through `call_model` in `crank/model.py`. Change `DEFAULT_MODEL`, set `model:` in the YAML, or replace that function to use another provider.
 
 ## License
 

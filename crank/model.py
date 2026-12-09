@@ -1,4 +1,4 @@
-"""The model backend: the one place Relay talks to an AI model.
+"""The model backend: the one place Crank talks to an AI model.
 
 To swap models, change DEFAULT_MODEL (or set `model:` in the agent YAML),
 or replace `call_model` with a function that takes the same arguments and

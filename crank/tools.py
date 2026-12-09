@@ -1,4 +1,4 @@
-"""Relay's built-in tools.
+"""Crank's built-in tools.
 
 Each tool is a plain Python function plus a JSON schema the model sees.
 To add or replace a tool, write a function and register it in TOOLS.
@@ -13,7 +13,7 @@ import urllib.request
 def write_file(filename, content):
     """Write `content` to `filename`, relative to the current directory."""
     path = os.path.abspath(filename)
-    # Keep the agent inside the directory Relay was started from.
+    # Keep the agent inside the directory Crank was started from.
     if os.path.commonpath([path, os.getcwd()]) != os.getcwd():
         raise ValueError(f"refusing to write outside the working directory: {filename}")
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -34,7 +34,7 @@ def web_search(query):
         url = "https://api.duckduckgo.com/?" + urllib.parse.urlencode(
             {"q": query, "format": "json", "no_html": 1, "skip_disambig": 1}
         )
-        req = urllib.request.Request(url, headers={"User-Agent": "relay-agent"})
+        req = urllib.request.Request(url, headers={"User-Agent": "crank-agent"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.load(resp)
         results = []
