@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crank"
+version = "0.1.0"
+description = "Simple open-source local AI agent runner. Define an agent in a YAML file and run it with one command: `crank run agent.yaml`. Runs the agent step by step on your machine using your tools and files. You own the process."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["anthropic>=2.0", "pyyaml>=6.0"]
+
+[project.scripts]
+crank = "crank.cli:main"
+
+[tool.setuptools]
+packages = ["crank"]
