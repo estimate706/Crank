@@ -1,0 +1,7 @@
+name: research-agent
+goal: "Research the history of the Python programming language and write a short summary (under 300 words) to output/python-summary.md"
+system_prompt: "You are a helpful research assistant. Complete the goal step by step: search first, then write the file."
+tools:
+  - web_search
+  - write_file
+max_steps: 10
